@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardioRisk Pro Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #061a2b;
+      --bg-2: #0b2f4a;
+      --panel: rgba(255, 255, 255, 0.1);
+      --line: rgba(255, 255, 255, 0.2);
+      --text: #ecf7ff;
+      --muted: #a6c5da;
+      --ok: #00b894;
+      --warn: #f1c40f;
+      --bad: #e74c3c;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(56,189,248,0.25), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(0,184,148,0.2), transparent 30%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(1150px, 100%);
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 20px;
+      perspective: 1400px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      transform-style: preserve-3d;
+      transition: transform .25s ease;
+    }
+
+    .left { padding: 20px; }
+    .right { padding: 20px; display: grid; gap: 14px; align-content: start; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      letter-spacing: 0.3px;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0 0 18px;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    option { color: #0b1a27; }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    .primary { background: var(--accent); color: #062235; }
+    .ghost { background: rgba(255,255,255,0.13); color: var(--text); }
+
+    .gauge-wrap {
+      display: grid;
+      justify-items: center;
+      padding: 8px 0 12px;
+    }
+
+    .gauge {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--ok) 0%, rgba(255,255,255,0.12) 0%);
+      box-shadow:
+        inset 0 0 25px rgba(0,0,0,0.25),
+        0 20px 30px rgba(0,0,0,0.3);
+      transform: translateZ(24px);
+    }
+
+    .gauge-center {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: rgba(4,18,31,0.9);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .score { font-size: 30px; font-weight: 700; line-height: 1; }
+    .risk { font-size: 13px; color: var(--muted); }
+
+    .result {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      min-height: 80px;
+      font-size: 14px;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .gauge { width: 190px; height: 190px; }
+      .gauge-center { width: 130px; height: 130px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card left" id="tiltCard">
+      <h1>CardioRisk Pro</h1>
+      <p class="sub">Clinical-style scoring dashboard for heart disease prediction.</p>
+
+      <div class="grid">
+        <div class="field"><label>Age</label><input id="age" type="number" min="1" max="120" value="54"></div>
+        <div class="field"><label>Sex</label><select id="sex"><option value="1">Male (1)</option><option value="0">Female (0)</option></select></div>
+
+        <div class="field"><label>Chest Pain Type (cp)</label><select id="cp"><option value="0">0 - Typical angina</option><option value="1">1 - Atypical angina</option><option value="2" selected>2 - Non-anginal pain</option><option value="3">3 - Asymptomatic</option></select></div>
+        <div class="field"><label>Resting BP (trestbps)</label><input id="trestbps" type="number" value="138"></div>
+
+        <div class="field"><label>Cholesterol (chol)</label><input id="chol" type="number" value="245"></div>
+        <div class="field"><label>Fasting Blood Sugar (fbs)</label><select id="fbs"><option value="0" selected>No (0)</option><option value="1">Yes (1)</option></select></div>
+
+        <div class="field"><label>Rest ECG (restecg)</label><select id="restecg"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></div>
+        <div class="field"><label>Max Heart Rate (thalach)</label><input id="thalach" type="number" value="150"></div>
+
+        <div class="field"><label>Exercise Angina (exang)</label><select id="exang"><option value="0" selected>No (0)</option><option value="1">Yes (1)</option></select></div>
+        <div class="field"><label>Oldpeak</label><input id="oldpeak" type="number" step="0.1" value="1.2"></div>
+
+        <div class="field"><label>Slope</label><select id="slope"><option value="0">0</option><option value="1" selected>1</option><option value="2">2</option></select></div>
+        <div class="field"><label>CA (0-4)</label><input id="ca" type="number" min="0" max="4" value="1"></div>
+
+        <div class="field"><label>Thal</label><select id="thal"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" onclick="predict()">Run Prediction</button>
+        <button class="ghost" onclick="applyPreset('low')">Low Risk Sample</button>
+        <button class="ghost" onclick="applyPreset('mid')">Moderate Sample</button>
+        <button class="ghost" onclick="applyPreset('high')">High Risk Sample</button>
+      </div>
+    </section>
+
+    <aside class="card right">
+      <div class="gauge-wrap">
+        <div class="gauge" id="gauge">
+          <div class="gauge-center">
+            <div class="score" id="score">--%</div>
+            <div class="risk" id="riskLevel">Awaiting prediction</div>
+          </div>
+        </div>
+      </div>
+      <div class="result" id="result">Press "Run Prediction" to get model output.</div>
+    </aside>
+  </main>
+
+  <script>
+    const presets = {
+      low: { age:45, sex:0, cp:2, trestbps:120, chol:210, fbs:0, restecg:1, thalach:165, exang:0, oldpeak:0.2, slope:2, ca:0, thal:2 },
+      mid: { age:54, sex:1, cp:1, trestbps:138, chol:245, fbs:0, restecg:1, thalach:150, exang:0, oldpeak:1.2, slope:1, ca:1, thal:2 },
+      high:{ age:63, sex:1, cp:0, trestbps:150, chol:290, fbs:1, restecg:0, thalach:115, exang:1, oldpeak:3.0, slope:0, ca:2, thal:3 }
+    };
+
+    function applyPreset(type) {
+      const p = presets[type];
+      Object.keys(p).forEach(k => document.getElementById(k).value = p[k]);
+    }
+
+    function payloadFromUI() {
+      return {
+        age: Number(document.getElementById("age").value),
+        sex: Number(document.getElementById("sex").value),
+        cp: Number(document.getElementById("cp").value),
+        trestbps: Number(document.getElementById("trestbps").value),
+        chol: Number(document.getElementById("chol").value),
+        fbs: Number(document.getElementById("fbs").value),
+        restecg: Number(document.getElementById("restecg").value),
+        thalach: Number(document.getElementById("thalach").value),
+        exang: Number(document.getElementById("exang").value),
+        oldpeak: Number(document.getElementById("oldpeak").value),
+        slope: Number(document.getElementById("slope").value),
+        ca: Number(document.getElementById("ca").value),
+        thal: Number(document.getElementById("thal").value),
+      };
+    }
+
+    function updateGauge(percent) {
+      const p = Math.max(0, Math.min(100, percent));
+      let color = getComputedStyle(document.documentElement).getPropertyValue('--ok').trim();
+      let risk = "Low Risk";
+      if (p >= 65) { color = getComputedStyle(document.documentElement).getPropertyValue('--bad').trim(); risk = "High Risk"; }
+      else if (p >= 35) { color = getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(); risk = "Moderate Risk"; }
+
+      document.getElementById("gauge").style.background =
+        `conic-gradient(${color} ${p}%, rgba(255,255,255,0.12) ${p}%)`;
+      document.getElementById("score").textContent = `${p.toFixed(2)}%`;
+      document.getElementById("riskLevel").textContent = risk;
+    }
+
+    async function predict() {
+      const output = document.getElementById("result");
+      output.textContent = "Running model...";
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadFromUI())
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          output.textContent = `Request failed (${res.status}).\n${errText}`;
+          return;
+        }
+
+        const data = await res.json();
+        updateGauge(Number(data.probability)); // your backend returns percentage
+        output.textContent =
+          `Prediction: ${data.prediction}\n` +
+          `Risk Level: ${data.risk_level}\n` +
+          `Probability: ${data.probability}%`;
+      } catch (e) {
+        output.textContent = `Server error: ${e.message}`;
+      }
+    }
+
+    // Simple 3D tilt
+    const card = document.getElementById("tiltCard");
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${x * 5}deg) rotateX(${y * -5}deg)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+  </script>
+</body>
+</html>
